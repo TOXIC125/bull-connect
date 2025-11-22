@@ -192,7 +192,7 @@ export default function OnboardingPage() {
 
       if (result.success) {
         toast.success("Profile updated successfully!");
-        router.push("/");
+        router.push("/dashboard");
       } else {
         toast.error(result.error || "Failed to update profile");
       }
@@ -212,7 +212,7 @@ export default function OnboardingPage() {
             Complete Your Profile
           </h1>
           <p className="text-lg text-neutral-600 dark:text-neutral-400">
-            Help us personalize your experience by sharing a bit about yourself
+            Help us connect you with fellow students who share your interests
           </p>
         </div>
 
