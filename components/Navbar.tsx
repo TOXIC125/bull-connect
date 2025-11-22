@@ -19,6 +19,14 @@ function Navbar() {
       </Link>
       <div className="flex items-center space-x-4">
         <SignedIn>
+          <Link href="/matches">
+            <Button
+              variant="outline"
+              className="border-[#006747] text-[#006747] hover:bg-[#006747]/10"
+            >
+              Top Matches
+            </Button>
+          </Link>
           <Link href="/dashboard">
             <Button
               variant="outline"
