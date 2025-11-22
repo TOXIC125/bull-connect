@@ -74,7 +74,12 @@ function Navbar() {
           href="/"
           className="text-3xl font-bold hover:text-[#006747] transition-colors"
         >
-          BullsConnect
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-[#006747] transform -skew-x-12"></div>
+            <span className="text-xl font-semibold text-[#006747]">
+              MatchABull
+            </span>
+          </div>
         </Link>
         <div className="flex items-center space-x-4">
           <SignedIn>
