@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { User } from "@/lib/supabase";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,8 +13,13 @@ import {
   Heart,
   MessageCircle,
   UserPlus,
+  UserCheck,
 } from "lucide-react";
 import Image from "next/image";
+import { ConnectionDialog } from "./ConnectionDialog";
+import { checkConnectionStatus } from "@/app/actions/connections";
+import { getUserByClerkId } from "@/app/actions/getUserByClerkId";
+import { useUser } from "@clerk/nextjs";
 
 interface UserSidebarProps {
   user: User | null;
@@ -21,9 +27,90 @@ interface UserSidebarProps {
 }
 
 export function UserSidebar({ user, onClose }: UserSidebarProps) {
+  const { user: clerkUser } = useUser();
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [connectionStatus, setConnectionStatus] = useState<{
+    exists: boolean;
+    status?: string;
+  }>({ exists: false });
+  const [isCheckingConnection, setIsCheckingConnection] = useState(true);
+
+  // Fetch current user's Supabase ID
+  useEffect(() => {
+    async function fetchCurrentUser() {
+      if (clerkUser?.id) {
+        const result = await getUserByClerkId(clerkUser.id);
+        if (result.success && result.user) {
+          setCurrentUserId(result.user.id);
+        }
+      }
+    }
+    fetchCurrentUser();
+  }, [clerkUser]);
+
+  useEffect(() => {
+    async function checkConnection() {
+      if (!user || !currentUserId) {
+        setIsCheckingConnection(false);
+        return;
+      }
+
+      const result = await checkConnectionStatus(currentUserId, user.id);
+      setConnectionStatus(result);
+      setIsCheckingConnection(false);
+    }
+
+    checkConnection();
+  }, [user, currentUserId]);
+
+  const handleConnectionSuccess = async () => {
+    // Refresh connection status after sending request
+    if (user && currentUserId) {
+      const result = await checkConnectionStatus(currentUserId, user.id);
+      setConnectionStatus(result);
+    }
+  };
+
   if (!user) return null;
 
   const yearText = user.year ? `Year ${user.year}` : "Year not specified";
+
+  const getConnectionButtonContent = () => {
+    if (isCheckingConnection) {
+      return (
+        <>
+          <UserPlus size={18} className="mr-2" />
+          Connect
+        </>
+      );
+    }
+
+    if (connectionStatus.exists) {
+      if (connectionStatus.status === "pending") {
+        return (
+          <>
+            <UserCheck size={18} className="mr-2" />
+            Request Sent
+          </>
+        );
+      } else if (connectionStatus.status === "accepted") {
+        return (
+          <>
+            <UserCheck size={18} className="mr-2" />
+            Connected
+          </>
+        );
+      }
+    }
+
+    return (
+      <>
+        <UserPlus size={18} className="mr-2" />
+        Connect
+      </>
+    );
+  };
 
   return (
     <div className="fixed right-0 top-0 h-full w-full md:w-96 bg-white shadow-2xl z-50 overflow-y-auto">
@@ -156,9 +243,15 @@ export function UserSidebar({ user, onClose }: UserSidebarProps) {
           <Button
             variant="outline"
             className="flex-1 border-[#006747] text-[#006747] hover:bg-[#006747]/10"
+            onClick={() => setDialogOpen(true)}
+            disabled={
+              isCheckingConnection ||
+              connectionStatus.exists ||
+              !currentUserId ||
+              currentUserId === user.id
+            }
           >
-            <UserPlus size={18} className="mr-2" />
-            Connect
+            {getConnectionButtonContent()}
           </Button>
         </div>
 
@@ -172,6 +265,17 @@ export function UserSidebar({ user, onClose }: UserSidebarProps) {
           </p>
         </div>
       </div>
+
+      {currentUserId && (
+        <ConnectionDialog
+          open={dialogOpen}
+          onOpenChange={setDialogOpen}
+          senderId={currentUserId}
+          receiverId={user.id}
+          receiverName={user.name || "this user"}
+          onSuccess={handleConnectionSuccess}
+        />
+      )}
     </div>
   );
 }

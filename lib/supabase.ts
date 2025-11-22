@@ -20,3 +20,18 @@ export type User = {
   created_at: string;
   updated_at: string;
 };
+
+export type Connection = {
+  id: string;
+  sender_id: string;
+  receiver_id: string;
+  status: "pending" | "accepted" | "rejected";
+  message: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ConnectionWithUser = Connection & {
+  sender?: User;
+  receiver?: User;
+};
