@@ -86,31 +86,7 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <div className="bg-white border-b sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">
-                Find Your Study Buddy
-              </h1>
-              <p className="text-gray-600 text-sm mt-1">
-                There are{" "}
-                <span className="font-semibold text-[#006747]">
-                  {filteredUsers.length}
-                </span>{" "}
-                students looking to connect
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <Button
-                variant="outline"
-                className="border-[#006747] text-[#006747] hover:bg-[#006747]/10"
-              >
-                <Filter size={18} className="mr-2" />
-                Filters
-              </Button>
-            </div>
-          </div>
-
+        <div className="max-w-7xl px-4 pb-4">
           {/* Search and Filters */}
           <div className="flex flex-col md:flex-row gap-3">
             <div className="flex-1 relative">

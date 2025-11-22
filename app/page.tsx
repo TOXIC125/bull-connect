@@ -8,15 +8,21 @@ import {
   UserButton,
 } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
+import { getUsers } from "@/app/actions/getUsers";
+import Link from "next/link";
+import Image from "next/image";
 
-export default function Home() {
+export default async function Home() {
+  const result = await getUsers();
+  const users = result.success && result.users ? result.users.slice(0, 4) : [];
+
   return (
     <div className="min-h-screen bg-white">
       <nav className="px-8 py-6 flex items-center justify-between max-w-7xl mx-auto">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 bg-[#006747] transform -skew-x-12"></div>
           <span className="text-xl font-semibold text-[#006747]">
-            BullsConnect
+            MatchABull
           </span>
         </div>
 
@@ -64,12 +70,16 @@ export default function Home() {
             find mentors, and discover campus events.
           </p>
           <div className="flex items-center justify-center gap-4">
-            <button className="px-8 py-3.5 bg-[#006747] text-white rounded-full text-sm font-medium hover:bg-[#005038] transition-colors">
-              Get Started
-            </button>
-            <button className="px-8 py-3.5 bg-white text-[#006747] rounded-full text-sm font-medium border-2 border-[#006747] hover:bg-[#006747] hover:text-white transition-colors">
-              Browse Groups
-            </button>
+            <Link href="/dashboard">
+              <button className="px-8 py-3.5 bg-[#006747] text-white rounded-full text-sm font-medium hover:bg-[#005038] transition-colors">
+                Get Started
+              </button>
+            </Link>
+            <Link href="/onboarding">
+              <button className="px-8 py-3.5 bg-white text-[#006747] rounded-full text-sm font-medium border-2 border-[#006747] hover:bg-[#006747] hover:text-white transition-colors">
+                Browse Groups
+              </button>
+            </Link>
           </div>
         </div>
 
@@ -84,45 +94,53 @@ export default function Home() {
         </div>
 
         <div className="grid grid-cols-4 gap-5 mt-16">
-          <div className="rounded-3xl overflow-hidden bg-[#006747] aspect-[3/4] relative group cursor-pointer hover:scale-[1.02] transition-transform duration-300">
-            <img
-              src="https://images.pexels.com/photos/1065084/pexels-photo-1065084.jpeg?auto=compress&cs=tinysrgb&w=600"
-              alt="Student mentor"
-              className="w-full h-full object-cover opacity-80"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#006747] to-transparent"></div>
-            <div className="absolute bottom-6 left-6 right-6">
-              <h3 className="text-white text-xl font-semibold mb-1">
-                Sarah Johnson
-              </h3>
-              <p className="text-white/90 text-sm mb-1">Computer Science '25</p>
-              <button className="mt-2 px-4 py-1.5 bg-white text-[#006747] rounded-full text-xs font-medium hover:bg-gray-100 transition-colors">
-                Connect
-              </button>
+          {users.map((user, index) => (
+            <div
+              key={user.id}
+              className={`rounded-3xl overflow-hidden ${
+                index % 2 === 0 ? "bg-[#006747]" : "bg-[#006747]/20"
+              } aspect-[3/4] relative group cursor-pointer hover:scale-[1.02] transition-transform duration-300`}
+            >
+              {user.profile_pic ? (
+                <Image
+                  src={user.profile_pic}
+                  alt={user.name || "Student"}
+                  fill
+                  className={`object-cover ${
+                    index % 2 === 0 ? "opacity-80" : ""
+                  }`}
+                />
+              ) : (
+                <div className="w-full h-full bg-linear-to-br from-[#006747] to-[#CFC493] flex items-center justify-center">
+                  <span className="text-8xl text-white font-bold">
+                    {user.name?.charAt(0) || "?"}
+                  </span>
+                </div>
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#006747] to-transparent"></div>
+              <div className="absolute bottom-6 left-6 right-6">
+                <h3 className="text-white text-xl font-semibold mb-1">
+                  {user.name || "Anonymous"}
+                </h3>
+                <p className="text-white/90 text-sm mb-1">
+                  {user.major || "Undeclared"}{" "}
+                  {user.year ? `'${user.year.toString().slice(-2)}` : ""}
+                </p>
+                {user.friend_type && (
+                  <p className="text-white/80 text-xs mb-2">
+                    Looking for: {user.friend_type}
+                  </p>
+                )}
+                <Link href="/dashboard">
+                  <button className="mt-2 px-4 py-1.5 bg-white text-[#006747] rounded-full text-xs font-medium hover:bg-gray-100 transition-colors">
+                    Connect
+                  </button>
+                </Link>
+              </div>
             </div>
-          </div>
+          ))}
 
-          <div className="rounded-3xl overflow-hidden bg-[#006747]/20 aspect-[3/4] relative group cursor-pointer hover:scale-[1.02] transition-transform duration-300">
-            <img
-              src="https://images.pexels.com/photos/1055691/pexels-photo-1055691.jpeg?auto=compress&cs=tinysrgb&w=600"
-              alt="Alumni mentor"
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#006747] to-transparent"></div>
-            <div className="absolute bottom-6 left-6 right-6">
-              <h3 className="text-white text-xl font-semibold mb-1">
-                Michael Chen
-              </h3>
-              <p className="text-white/90 text-sm mb-1">Business Alumni '20</p>
-              <p className="text-white/80 text-xs mb-2">
-                Marketing Manager at Tech Co
-              </p>
-              <button className="px-4 py-1.5 bg-white text-[#006747] rounded-full text-xs font-medium hover:bg-gray-100 transition-colors">
-                Request Mentorship
-              </button>
-            </div>
-          </div>
-
+          {/* Video card - How to Find Your Study Group */}
           <div className="rounded-3xl overflow-hidden bg-[#006747] aspect-[3/4] relative group cursor-pointer hover:scale-[1.02] transition-transform duration-300">
             <img
               src="https://images.pexels.com/photos/1926769/pexels-photo-1926769.jpeg?auto=compress&cs=tinysrgb&w=600"
@@ -139,24 +157,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="rounded-3xl overflow-hidden bg-[#006747]/30 aspect-[3/4] relative group cursor-pointer hover:scale-[1.02] transition-transform duration-300">
-            <img
-              src="https://images.pexels.com/photos/1542085/pexels-photo-1542085.jpeg?auto=compress&cs=tinysrgb&w=600"
-              alt="Student leader"
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#006747] to-transparent"></div>
-            <div className="absolute bottom-6 left-6 right-6">
-              <h3 className="text-white text-xl font-semibold mb-1">
-                Emily Rodriguez
-              </h3>
-              <p className="text-white/90 text-sm mb-1">Engineering '24</p>
-              <button className="mt-2 px-4 py-1.5 bg-white text-[#006747] rounded-full text-xs font-medium hover:bg-gray-100 transition-colors">
-                Connect
-              </button>
-            </div>
-          </div>
-
+          {/* Video card - Campus Events */}
           <div className="rounded-3xl overflow-hidden bg-[#006747]/20 aspect-[3/4] relative col-span-1 group cursor-pointer hover:scale-[1.02] transition-transform duration-300">
             <img
               src="https://images.pexels.com/photos/1040945/pexels-photo-1040945.jpeg?auto=compress&cs=tinysrgb&w=600"
@@ -173,6 +174,7 @@ export default function Home() {
             </div>
           </div>
 
+          {/* Stats card */}
           <div className="rounded-3xl overflow-hidden bg-[#006747] aspect-[3/4] relative group cursor-pointer hover:scale-[1.02] transition-transform duration-300">
             <img
               src="https://images.pexels.com/photos/1035685/pexels-photo-1035685.jpeg?auto=compress&cs=tinysrgb&w=600"
@@ -181,42 +183,51 @@ export default function Home() {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#006747] to-transparent"></div>
             <div className="absolute bottom-6 left-6">
-              <div className="text-white text-5xl font-bold mb-1">5,000+</div>
+              <div className="text-white text-5xl font-bold mb-1">
+                {users.length}+
+              </div>
               <p className="text-white/90 text-sm">Active Students & Alumni</p>
             </div>
           </div>
 
-          <div className="rounded-3xl overflow-hidden bg-[#006747]/40 aspect-[3/4] relative col-span-2 group cursor-pointer hover:scale-[1.02] transition-transform duration-300">
-            <img
-              src="https://images.pexels.com/photos/1130626/pexels-photo-1130626.jpeg?auto=compress&cs=tinysrgb&w=800"
-              alt="Featured connection"
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#006747]/80 to-transparent"></div>
-            <div className="absolute bottom-6 left-6">
-              <h3 className="text-white text-2xl font-semibold mb-2">
-                David Thompson
-              </h3>
-              <p className="text-white/90 text-base mb-1">
-                Alumni '18 - Software Engineer
-              </p>
-              <p className="text-white/80 text-sm mb-3">
-                Available for mentorship in Tech Career Paths
-              </p>
-              <button className="px-6 py-3 bg-white rounded-full text-sm font-medium flex items-center gap-2 hover:bg-gray-100 transition-colors text-[#006747]">
-                View Profile
-                <ExternalLink className="w-4 h-4" />
-              </button>
+          {/* Featured user - spans 2 columns */}
+          {users[0] && (
+            <div className="rounded-3xl overflow-hidden bg-[#006747]/40 aspect-[3/4] relative col-span-2 group cursor-pointer hover:scale-[1.02] transition-transform duration-300">
+              {users[0].profile_pic ? (
+                <Image
+                  src={users[0].profile_pic}
+                  alt={users[0].name || "Featured user"}
+                  fill
+                  className="object-cover"
+                />
+              ) : (
+                <div className="w-full h-full bg-linear-to-br from-[#006747] to-[#CFC493]"></div>
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#006747]/80 to-transparent"></div>
+              <div className="absolute bottom-6 left-6">
+                <h3 className="text-white text-2xl font-semibold mb-2">
+                  {users[0].name || "Anonymous"}
+                </h3>
+                <p className="text-white/90 text-base mb-1">
+                  {users[0].major || "Undeclared"}{" "}
+                  {users[0].year
+                    ? `'${users[0].year.toString().slice(-2)}`
+                    : ""}
+                </p>
+                {users[0].friend_type && (
+                  <p className="text-white/80 text-sm mb-3">
+                    Looking for: {users[0].friend_type}
+                  </p>
+                )}
+                <Link href="/dashboard">
+                  <button className="px-6 py-3 bg-white rounded-full text-sm font-medium flex items-center gap-2 hover:bg-gray-100 transition-colors text-[#006747]">
+                    View Profile
+                    <ExternalLink className="w-4 h-4" />
+                  </button>
+                </Link>
+              </div>
             </div>
-            <div className="absolute bottom-6 right-6 flex items-center gap-3">
-              <button className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white/30 transition-colors">
-                <Heart className="w-5 h-5 text-white" />
-              </button>
-              <button className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white/30 transition-colors">
-                <Volume2 className="w-5 h-5 text-white" />
-              </button>
-            </div>
-          </div>
+          )}
         </div>
 
         {/* Features Section */}
